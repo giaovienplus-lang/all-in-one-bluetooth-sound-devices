@@ -33,6 +33,9 @@ Rút từ lúc làm SoundPEATS Air6 HS và Galaxy Buds Pro, cộng với các d�
 - **Thiếu tai nghe để thử:** dùng nhật ký HCI của Android (Tùy chọn nhà phát triển → Bật nhật ký HCI Bluetooth → bấm vài nút trong app hãng → xuất báo cáo lỗi → mở `btsnoop_hci.log` bằng Wireshark, lọc `btrfcomm` hoặc `btatt`). Nhờ người dùng gửi kèm báo cáo thiết bị.
 - **Kiểm nhanh không cần giao diện:** viết test `#[ignore]` chỉ gửi GET rồi in khung nhận (`cargo test <tên> -- --ignored --nocapture`), giống `kiem_loa`, `kiem_ks`.
 
+- **Có tai nghe trả lời lẫn khi hỏi dồn** (Edifier Zero Air Pro: 5 câu cách 50 ms thì 2 câu bị trả bằng câu trả lời của câu khác). Thử gửi liền vài câu hỏi rồi so từng câu trả lời; lẫn thì đặt `cach_ghi()` của hãng lớn hơn (Edifier 300 ms).
+- **Chip không quyết định giao thức:** Zero Air Pro chip Jieli nhưng nói giao thức của Edifier, không phải RCSP của Jieli; nhiều máy Jieli giá rẻ không có kênh điều khiển nào. Nhận hãng theo UUID riêng trong bộ đệm SDP ở Registry (`ket_noi::sdp_co_uuid`, không phát sóng, gọi thường xuyên được) thay vì VID/PID của chip.
+
 ## Ước lượng công sức (theo 2 lần đã làm)
 | Trường hợp | Công |
 |---|---|

@@ -51,7 +51,7 @@ pub fn thu(dia_chi_chu: &str, dang_dieu_khien: bool, firmware: Option<String>, p
         let so = |v: Option<u64>| v.map_or("?".into(), |x| format!("0x{x:04X}"));
         let _ = writeln!(s, "- PnP (SDP): nguồn {}, hãng {}, sản phẩm {}, phiên bản {}", so(p.nguon), so(p.hang), so(p.san_pham), so(p.phien_ban));
     }
-    let _ = writeln!(s, "- App đã điều khiển được: {}", hang::nhan_dien(&tb.ten).map_or("chưa".into(), |b| format!("có ({})", b.ten_hang())));
+    let _ = writeln!(s, "- App đã điều khiển được: {}", hang::nhan_dien(&tb.ten, tb.dia_chi).map_or("chưa".into(), |b| format!("có ({})", b.ten_hang())));
     if let Some(f) = firmware {
         let _ = writeln!(s, "- Firmware: {f}");
     }

@@ -1,5 +1,6 @@
 //! Bộ điều khiển theo hãng. `dieu_khien.rs` chỉ biết trait ở đây, không biết byte của hãng nào.
 
+pub mod edifier;
 pub mod galaxy_buds;
 pub mod soundcore;
 mod soundcore_khung;
@@ -8,6 +9,7 @@ pub mod soundpeats;
 mod soundpeats_eq;
 
 use serde::Serialize;
+use std::time::Duration;
 
 /// Bên tai nghe, dùng cho lệnh tìm tai nghe.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -179,6 +181,10 @@ pub trait BoDieuKhien: Send {
     fn cho_ghi(&self) -> bool {
         !self.kha_nang().chi_doc
     }
+    /// Khoảng cách tối thiểu giữa hai khung gửi.
+    fn cach_ghi(&self) -> Duration {
+        Duration::from_millis(50)
+    }
     /// Khung gửi ngay sau khi nối để đọc trạng thái.
     fn get_ban_dau(&self) -> Vec<Vec<u8>>;
     /// Khung gửi định kỳ để cập nhật pin; rỗng nếu tai nghe tự báo.
@@ -202,8 +208,9 @@ pub trait BoDieuKhien: Send {
     fn kha_nang(&self) -> KhaNang;
 }
 
-/// Chọn bộ điều khiển theo tên Bluetooth; None nếu chưa hỗ trợ hãng đó.
-pub fn nhan_dien(ten: &str) -> Option<Box<dyn BoDieuKhien>> {
+/// Chọn bộ điều khiển theo tên Bluetooth, rồi theo dịch vụ riêng của hãng trong bộ đệm SDP của thiết bị `dia_chi`
+/// (Edifier); None nếu chưa hỗ trợ.
+pub fn nhan_dien(ten: &str, dia_chi: u64) -> Option<Box<dyn BoDieuKhien>> {
     if soundpeats::nhan_dien(ten) {
         Some(Box::new(soundpeats::SoundPeats::new()))
     } else if let Some(m) = galaxy_buds::nhan_dien(ten) {
@@ -212,6 +219,8 @@ pub fn nhan_dien(ten: &str) -> Option<Box<dyn BoDieuKhien>> {
         Some(Box::new(soundcore_loa::SoundcoreLoa::new(m)))
     } else if let Some(m) = soundcore::nhan_dien(ten) {
         Some(Box::new(soundcore::Soundcore::new(m)))
+    } else if super::ket_noi::sdp_co_uuid(dia_chi, edifier::UUID) {
+        Some(Box::new(edifier::Edifier::new(ten)))
     } else {
         None
     }

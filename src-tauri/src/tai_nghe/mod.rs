@@ -138,7 +138,7 @@ mod tests {
     #[test]
     fn goi_y_khay_cua_loa_chi_co_mot_pin() {
         let mut t = TrangThai { ket_noi: KetNoi::DaKetNoi, ten: Some("soundcore Boom 3i".into()), pin_trai: Some(80), ..Default::default() };
-        let kn = hang::nhan_dien("soundcore Boom 3i").unwrap().kha_nang();
+        let kn = hang::nhan_dien("soundcore Boom 3i", 0).unwrap().kha_nang();
         t.kha_nang = Some(kn);
         assert_eq!(t.goi_y(), "soundcore Boom 3i · Pin 80%");
         t.kha_nang = None;

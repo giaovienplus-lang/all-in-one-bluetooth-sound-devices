@@ -24,8 +24,6 @@ const CHU_KY_PIN: Duration = Duration::from_secs(60);
 #[cfg(windows)]
 const CHU_KY_DANH_SACH: Duration = Duration::from_secs(3);
 #[cfg(windows)]
-const CACH_GHI: Duration = Duration::from_millis(50);
-#[cfg(windows)]
 const CHO_DOC_LAI: Duration = Duration::from_millis(500);
 #[cfg(windows)]
 const CHO_IM: Duration = Duration::from_secs(2);
@@ -81,7 +79,7 @@ pub struct TaiNghe {
 impl TaiNghe {
     pub fn gui(&self, l: Lenh) -> Result<(), String> {
         if l.la_lenh_tai_nghe() {
-            let ten = {
+            let (ten, dia_chi) = {
                 let tt = self.trang_thai.lock().unwrap();
                 if tt.ket_noi != KetNoi::DaKetNoi || tt.kha_nang.is_none() {
                     return Err("Tai nghe chưa kết nối. Bấm Kết nối lại rồi thử lần nữa.".into());
@@ -89,10 +87,11 @@ impl TaiNghe {
                 if tt.kha_nang.as_ref().is_some_and(|k| k.chi_doc) {
                     return Err(hang::CHUA_THU.into());
                 }
-                tt.ten.clone().unwrap_or_default()
+                let dia_chi = tt.dia_chi.as_deref().and_then(|a| u64::from_str_radix(&a.replace(':', ""), 16).ok()).unwrap_or(0);
+                (tt.ten.clone().unwrap_or_default(), dia_chi)
             };
             // dựng thử bằng bộ điều khiển mới để từ chối lệnh sai ngay tại cửa
-            let bo = hang::nhan_dien(&ten).ok_or("Chưa hỗ trợ tai nghe này.")?;
+            let bo = hang::nhan_dien(&ten, dia_chi).ok_or("Chưa hỗ trợ tai nghe này.")?;
             bo.kiem_tra(&l)?;
         }
         self.tx.send(l).map_err(|_| "Luồng điều khiển đã dừng.".to_string())
@@ -151,7 +150,7 @@ fn thong_tin(ds: &[ThietBi]) -> Vec<ThongTinThietBi> {
             dia_chi: t.dia_chi_chu(),
             dang_noi: t.dang_noi,
             pin_windows: t.pin_windows,
-            co_bo_dieu_khien: hang::nhan_dien(&t.ten).is_some(),
+            co_bo_dieu_khien: hang::nhan_dien(&t.ten, t.dia_chi).is_some(),
             la_loa: t.la_loa,
             lan_dung: t.lan_dung,
         })
@@ -166,7 +165,7 @@ fn chon<'a>(ds: &'a [ThietBi], uu_tien: &Option<String>) -> Option<&'a ThietBi> 
             return Some(t);
         }
     }
-    ds.iter().filter(|t| t.dang_noi).find(|t| hang::nhan_dien(&t.ten).is_some()).or_else(|| ds.iter().find(|t| t.dang_noi))
+    ds.iter().filter(|t| t.dang_noi).find(|t| hang::nhan_dien(&t.ten, t.dia_chi).is_some()).or_else(|| ds.iter().find(|t| t.dang_noi))
 }
 
 #[cfg(windows)]
@@ -227,14 +226,14 @@ fn chay(app: AppHandle, tt: Arc<Mutex<TrangThai>>, rx: Receiver<Lenh>, kho: EqLu
                 t.hang = None;
                 t.pin_windows = None;
                 t.dia_chi = None;
-                t.ten = ds.iter().find(|d| hang::nhan_dien(&d.ten).is_some()).map(|d| d.ten.clone());
+                t.ten = ds.iter().find(|d| hang::nhan_dien(&d.ten, d.dia_chi).is_some()).map(|d| d.ten.clone());
                 t.loi = Some(if ds.is_empty() {
                     "Chưa có tai nghe Bluetooth nào được ghép với máy này. Ghép tai nghe trong Cài đặt Bluetooth của Windows.".into()
                 } else {
                     "Tai nghe đã ghép nhưng chưa kết nối với máy này. Mở hộp tai nghe hoặc bấm kết nối trong Cài đặt Bluetooth của Windows.".into()
                 });
             }),
-            Some(tb) => match hang::nhan_dien(&tb.ten) {
+            Some(tb) => match hang::nhan_dien(&tb.ten, tb.dia_chi) {
                 None => sua(&app, &tt, |t| {
                     t.thiet_bi = tt_ds;
                     t.ket_noi = KetNoi::ChungChung;
@@ -341,11 +340,12 @@ fn phien(
 ) -> KetThuc {
     let dia_chi = tb.dia_chi_chu();
     let mut buf = [0u8; 512];
-    let mut lan_ghi = Instant::now() - CACH_GHI;
+    let cach = bo.cach_ghi();
+    let mut lan_ghi = Instant::now() - cach;
     let mut cho: Vec<(Instant, Vec<u8>)> = Vec::new();
 
     let ghi = |b: &[u8], lan_ghi: &mut Instant| -> bool {
-        let doi = (*lan_ghi + CACH_GHI).saturating_duration_since(Instant::now());
+        let doi = (*lan_ghi + cach).saturating_duration_since(Instant::now());
         std::thread::sleep(doi);
         *lan_ghi = Instant::now();
         nhat_ky("=>", b);
@@ -592,7 +592,7 @@ mod tests {
         let tt = Arc::new(Mutex::new(TrangThai {
             ket_noi: KetNoi::DaKetNoi,
             ten: Some("SOUNDPEATS Air6 HS".into()),
-            kha_nang: hang::nhan_dien("SOUNDPEATS Air6 HS").map(|b| b.kha_nang()),
+            kha_nang: hang::nhan_dien("SOUNDPEATS Air6 HS", 0).map(|b| b.kha_nang()),
             ..Default::default()
         }));
         let tn = TaiNghe { trang_thai: tt, tx };
@@ -635,7 +635,7 @@ mod tests {
         let tt = Arc::new(Mutex::new(TrangThai {
             ket_noi: KetNoi::DaKetNoi,
             ten: Some(ten.into()),
-            kha_nang: hang::nhan_dien(ten).map(|b| b.kha_nang()),
+            kha_nang: hang::nhan_dien(ten, 0).map(|b| b.kha_nang()),
             ..Default::default()
         }));
         let tn = TaiNghe { trang_thai: tt, tx };

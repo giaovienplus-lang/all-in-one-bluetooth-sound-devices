@@ -22,6 +22,8 @@ Vào mục [Releases](https://github.com/giaovienplus-lang/all-in-one-bluetooth-
 | Galaxy Buds khác, Soundcore (tai nghe) | Chỉ xem (pin, trạng thái), chưa ai thử trên máy thật |
 | Soundcore Boom 3i (loa) | Đầy đủ: BassUp, 4 kiểu EQ, đèn (bật/tắt, độ sáng, 10 hiệu ứng); pin hiện theo 5 bậc (20% mỗi bậc) |
 | Soundcore Boom Go 3i, Motion+ (loa) | Chỉ xem (pin, firmware), chưa ai thử trên máy thật |
+| Edifier Zero Air Pro | Pin từng tai, firmware, bật/tắt chế độ chơi game |
+| Edifier khác (W820NB, X3, Lolli, NeoBuds…) | Chỉ xem (pin, firmware), chưa ai thử trên máy thật |
 | Mọi tai nghe, loa Bluetooth khác | Tên, trạng thái nối, % pin do Windows báo |
 
 Với mọi thiết bị, app còn làm được:
@@ -58,7 +60,7 @@ npx tauri build --no-bundle   # ra src-tauri\target\release\tai-nghe.exe
 
 © 2026 Thuận Thân Thiện ([YouTube](https://youtube.com/@thuanthanthien), [TikTok](https://tiktok.com/@thuanthanthien98), [web](https://thuanthanthien.pages.dev)). Phát hành theo giấy phép [GPL-3.0](LICENSE).
 
-SoundPEATS, Samsung Galaxy Buds, Soundcore là thương hiệu của các hãng tương ứng. App này không liên quan và không được các hãng đó bảo trợ.
+SoundPEATS, Samsung Galaxy Buds, Soundcore, Edifier là thương hiệu của các hãng tương ứng. App này không liên quan và không được các hãng đó bảo trợ.
 
 ---
 
@@ -74,7 +76,8 @@ A small Windows tray app that controls Bluetooth earbuds and speakers from your 
   - SoundPEATS Air6 HS: EQ, LDAC, multipoint, game mode, touch controls.
   - Samsung Galaxy Buds Pro: ANC / ambient, EQ presets, touch lock, find earbuds.
   - Soundcore Boom 3i speaker: BassUp, 4 EQ presets, light (on/off, brightness, 10 effects); battery shows in 5 steps.
-- **Read-only, untested:** other Galaxy Buds models and Soundcore earbuds show battery and status only. Soundcore Boom Go 3i and Motion+ speakers are read-only too (battery, firmware).
+  - Edifier Zero Air Pro: left/right battery, firmware, game mode.
+- **Read-only, untested:** other Galaxy Buds models and Soundcore earbuds show battery and status only. Soundcore Boom Go 3i and Motion+ speakers are read-only too (battery, firmware), and so are other Edifier models.
 - **Every device:**
   - Pick the output (Bluetooth, laptop speakers, 3.5 mm jack, USB).
   - Connect or disconnect.

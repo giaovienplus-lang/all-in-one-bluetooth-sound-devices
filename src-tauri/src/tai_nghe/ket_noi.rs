@@ -315,6 +315,40 @@ pub(crate) fn ban_ghi_sdp(dia_chi: u64) -> Result<Vec<Vec<u8>>, String> {
     }
 }
 
+/// Thiết bị có khai dịch vụ `uuid` không, tìm trong bộ đệm SDP Windows lưu ở Registry
+/// (`BTHPORT\Parameters\Devices\<địa chỉ>\CachedServices`). Chỉ đọc máy, không hỏi thiết bị nên gọi thường xuyên được.
+pub(crate) fn sdp_co_uuid(dia_chi: u64, uuid: u128) -> bool {
+    use windows::Win32::Foundation::ERROR_NO_MORE_ITEMS;
+    use windows::Win32::System::Registry::{HKEY, HKEY_LOCAL_MACHINE, KEY_READ, RegCloseKey, RegEnumValueW, RegOpenKeyExW};
+    let khoa = windows::core::HSTRING::from(format!(r"SYSTEM\CurrentControlSet\Services\BTHPORT\Parameters\Devices\{dia_chi:012x}\CachedServices"));
+    // UUID 128 bit nằm trong bản ghi SDP theo thứ tự big-endian
+    let can = uuid.to_be_bytes();
+    let mut h = HKEY::default();
+    let mut co = false;
+    // SAFETY: khóa mở ở đây được đóng trước khi ra; bộ đệm tên và dữ liệu sống suốt vòng lặp.
+    unsafe {
+        if RegOpenKeyExW(HKEY_LOCAL_MACHINE, &khoa, None, KEY_READ, &mut h).is_err() {
+            return false;
+        }
+        let mut du_lieu = vec![0u8; 16 * 1024];
+        for i in 0..256 {
+            let mut ten = [0u16; 64];
+            let mut dai_ten = ten.len() as u32;
+            let mut dai = du_lieu.len() as u32;
+            let kq = RegEnumValueW(h, i, Some(windows::core::PWSTR(ten.as_mut_ptr())), &mut dai_ten, None, None, Some(du_lieu.as_mut_ptr()), Some(&mut dai));
+            if kq == ERROR_NO_MORE_ITEMS {
+                break;
+            }
+            if kq.is_ok() && du_lieu[..dai as usize].windows(16).any(|w| w == can) {
+                co = true;
+                break;
+            }
+        }
+        let _ = RegCloseKey(h);
+    }
+    co
+}
+
 /// Tìm 12 chữ số hex liền nhau trong mã nhận dạng thiết bị và đọc thành địa chỉ.
 fn mac_trong_id(id: &str) -> Option<u64> {
     // phần đầu chứa GUID dịch vụ (cũng có đoạn 12 chữ số hex), MAC nằm ở đoạn cuối
@@ -476,7 +510,7 @@ mod tests {
         let tb = liet_ke().into_iter().find(|t| t.ten.to_uppercase().starts_with("SOUNDPEATS")).expect("không thấy tai nghe SoundPEATS đã ghép");
         println!("thiết bị: {} {} đang nối={}", tb.ten, tb.dia_chi_chu(), tb.dang_noi);
         assert!(tb.dang_noi, "tai nghe chưa nối với máy");
-        let mut bo = hang::nhan_dien(&tb.ten).expect("bộ điều khiển");
+        let mut bo = hang::nhan_dien(&tb.ten, tb.dia_chi).expect("bộ điều khiển");
         let kenh = Kenh::mo(tb.dia_chi, bo.uuid()).expect("mở kênh");
         for k in bo.get_ban_dau().iter().take(4) {
             kenh.ghi(k).unwrap();

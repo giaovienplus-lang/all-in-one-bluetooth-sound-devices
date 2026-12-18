@@ -1,6 +1,6 @@
 [package]
 name = "tai-nghe"
-version = "1.0.0"
+version = "1.0.1"
 description = "All In One Bluetooth Sound Devices - điều khiển tai nghe, loa Bluetooth và đầu ra âm thanh trên Windows"
 license = "GPL-3.0-or-later"
 authors = ["Thuận Thân Thiện"]

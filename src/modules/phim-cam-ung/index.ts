@@ -1,0 +1,1 @@
+export { PhimCamUng } from "./GiaoDien";

@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "thong-bao",
+  "description": "Quyền cho popup báo vừa kết nối",
+  "windows": ["thong-bao"],
+  "permissions": ["core:default", "core:window:allow-close"]
+}

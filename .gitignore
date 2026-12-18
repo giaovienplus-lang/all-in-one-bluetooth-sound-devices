@@ -1,0 +1,16 @@
+node_modules
+dist
+src-tauri/target
+src-tauri/gen
+*.log
+# ảnh chụp màn hình thử nghiệm có địa chỉ tai nghe thật
+thiet-ke/anh-*.png
+# bản sao cũ ở gốc, bản chuẩn nằm trong thiet-ke/
+/GIAO-THUC-AIR6HS.md
+/probe_spp.py
+/test_set_gamemode.py
+# bản đóng gói để tải lên GitHub Releases
+phat-hanh/
+# ghi chú nội bộ, chỉ để trên máy
+CLAUDE.md
+HANDOFF.md

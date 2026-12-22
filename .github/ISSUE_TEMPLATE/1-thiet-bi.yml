@@ -1,0 +1,35 @@
+name: Thiết bị chưa được hỗ trợ / Device support
+description: Tai nghe hoặc loa của bạn chưa chỉnh được, hoặc thiếu tính năng / Your earbuds or speaker are missing or incomplete
+title: "Thiết bị mới: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Cách nhanh nhất:** nối thiết bị với máy tính, mở app, bấm **Gửi thông tin** rồi **Gửi qua GitHub**. App tự điền sẵn báo cáo, bạn không cần điền mẫu này.
+        Nếu báo cáo quá dài, bấm **Sao chép** trong app rồi dán vào ô bên dưới. App đã che bớt địa chỉ Bluetooth.
+
+        **Fastest way:** connect the device, open the app and use **Gửi thông tin** (Send info), then **Gửi qua GitHub**. The report is filled in for you.
+  - type: input
+    id: ten
+    attributes:
+      label: Hãng và tên mẫu / Brand and model
+      placeholder: "Ví dụ: QCY MeloBuds ANC HT05"
+    validations:
+      required: true
+  - type: textarea
+    id: muon
+    attributes:
+      label: Bạn muốn chỉnh gì trong app? / What would you like to control?
+      placeholder: "Ví dụ: chống ồn, EQ, xem pin từng tai"
+  - type: textarea
+    id: bao-cao
+    attributes:
+      label: Báo cáo từ app / Report from the app
+      description: Bấm Sao chép trong hộp Gửi thông tin rồi dán vào đây / Paste the copied report here
+  - type: checkboxes
+    id: thu
+    attributes:
+      label: Thử giúp / Testing
+      options:
+        - label: Tôi sẵn sàng thử bản mới trên thiết bị này / I can test new builds on this device

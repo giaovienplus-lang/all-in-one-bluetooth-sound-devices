@@ -1,0 +1,31 @@
+name: Báo lỗi / Bug report
+description: App chạy sai, mất tiếng, không kết nối được / Something is not working
+title: "Lỗi: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: mo-ta
+    attributes:
+      label: Chuyện gì xảy ra? / What happened?
+      description: Bạn bấm gì, mong đợi gì, app làm gì. Có ảnh chụp màn hình thì kéo vào đây / Steps, expected and actual result
+    validations:
+      required: true
+  - type: input
+    id: thiet-bi
+    attributes:
+      label: Tai nghe hoặc loa đang dùng / Device
+    validations:
+      required: true
+  - type: input
+    id: phien-ban
+    attributes:
+      label: Phiên bản app / App version
+      description: Xem trong Cài đặt, mục Giới thiệu / See Settings, About
+      placeholder: "1.0.1"
+    validations:
+      required: true
+  - type: input
+    id: may
+    attributes:
+      label: Máy tính và Windows / PC and Windows version
+      placeholder: "Ví dụ: Asus Zenbook S14, Windows 11"
